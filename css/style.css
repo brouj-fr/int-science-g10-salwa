@@ -1,0 +1,369 @@
+:root{
+  --teal:#0e8a8a; --teal-d:#0b6a6e; --navy:#0f3d45; --ink:#16343c;
+  --violet:#6d28d9; --orange:#c2410c; --gold:#e8b434;
+  --cream:#fff8ef; --card:#fffdf8; --line:#d7e3e4;
+  --foot:#0c2e34; --ok:#0b8a4a; --bad:#c42727;
+  --glass:rgba(255,252,246,.94);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#e7eef0;color:var(--ink);
+  font-family:Tajawal,Cairo,sans-serif;font-size:20px;line-height:1.7;
+  font-variant-numeric:lining-nums;font-feature-settings:"lnum"}
+body{display:flex;flex-direction:column;min-height:100%}
+img{max-width:100%;display:block}
+button,a{font-family:inherit}
+button{cursor:pointer}
+.ltr{direction:ltr;unicode-bidi:isolate}
+/* Header */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 16px;background:linear-gradient(180deg,#f7fffe,#eef6f6);
+  border-bottom:1px solid #d4e3e3;min-height:70px;flex-shrink:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;text-align:right}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text b{font-family:Changa,Cairo,sans-serif;font-size:22px;color:var(--navy);font-weight:700;white-space:nowrap}
+.brand-text span{font-size:14px;color:#3e6a70}
+.logo{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.nav-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav-pills a,.nav-pills button,.pill-btn{
+  appearance:none;border:0;background:#fff;color:var(--navy);
+  padding:8px 14px;border-radius:999px;font-weight:700;font-size:16px;
+  text-decoration:none;box-shadow:0 2px 8px rgba(15,61,69,.10);
+  display:inline-flex;align-items:center;gap:6px;line-height:1.2;
+}
+.nav-pills a:hover,.pill-btn:hover{background:#f3fbfb}
+.nav-pills a.active,.pill-btn.active{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(14,138,138,.35)}
+.ico-btn{
+  width:40px;height:40px;border-radius:50%;border:0;background:#fff;
+  box-shadow:0 2px 8px rgba(15,61,69,.10);display:grid;place-items:center;
+  color:var(--navy);font-size:18px;text-decoration:none;
+}
+.site-footer{flex-shrink:0;background:var(--foot);color:#fff;text-align:center;
+  padding:10px 16px;font-size:16px;font-weight:700}
+#app{flex:1;min-height:0;position:relative;overflow:auto}
+/* Home */
+.home{position:relative;min-height:100%;height:100%;background:#cfd8c8 center/cover no-repeat}
+.home-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.home-units{position:absolute;top:14px;right:18px;left:18px;display:flex;gap:8px;z-index:4;pointer-events:none}
+.home-units a{pointer-events:auto;flex:1;max-width:280px;background:var(--glass);
+  border-radius:16px;padding:7px 12px 8px;box-shadow:0 6px 16px rgba(0,0,0,.14);
+  text-decoration:none;color:inherit;border-right:6px solid #ccc}
+.home-units a.u-phys{border-right-color:var(--teal)}
+.home-units a.u-chem1{border-right-color:var(--violet)}
+.home-units a.u-chem2{border-right-color:var(--orange)}
+.home-units .k{font-size:13px;font-weight:700}
+.u-phys .k{color:var(--teal-d)} .u-chem1 .k{color:var(--violet)} .u-chem2 .k{color:var(--orange)}
+.home-units h2{font-size:16px;font-weight:700;line-height:1.3;margin:0;color:var(--navy)}
+.pin{
+  position:absolute;background:var(--glass);border-radius:16px;padding:8px 14px 9px;
+  box-shadow:0 8px 20px rgba(0,0,0,.22);font-size:22px;font-weight:700;color:var(--navy);
+  white-space:nowrap;z-index:3;text-decoration:none;
+}
+.pin em{display:block;font-style:normal;font-size:13px;font-weight:500;color:#4a6670}
+.pin i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:8px;
+  box-shadow:0 0 0 4px rgba(255,255,255,.7);vertical-align:middle}
+.p-sim{top:46%;left:7%} .p-sim i{background:var(--teal)}
+.p-les{top:77%;left:6%} .p-les i{background:#2563eb}
+.p-gam{top:56%;left:34%} .p-gam i{background:#db2777}
+.p-ws{top:80%;right:6%} .p-ws i{background:#d97706}
+.p-map{top:16%;right:7%} .p-map i{background:var(--violet)}
+.p-lab{top:44%;right:26%} .p-lab i{background:#059669}
+.pin:hover{transform:scale(1.05)}
+/* Instruction bar — ALWAYS ABOVE the board */
+.instr{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#e8f6f6;border-bottom:1px solid #cfe3e3;
+  padding:8px 16px;min-height:56px;font-size:20px;font-weight:700;color:var(--navy);
+  position:relative;z-index:5;flex-shrink:0;
+}
+.instr p{margin:0;flex:1;text-align:right}
+.btn-go,.btn{
+  border:0;background:var(--teal);color:#fff;font-weight:800;font-size:18px;
+  padding:10px 22px;border-radius:12px;box-shadow:0 4px 12px rgba(14,138,138,.3);
+  white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-go:hover,.btn:hover{background:var(--teal-d)}
+.btn-go:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none}
+.btn.violet{background:var(--violet)}
+.btn.orange{background:var(--orange)}
+.btn.gold{background:var(--gold);color:#1a2e34}
+/* Pages */
+.page-wrap{min-height:100%;background:#dfe8e6 url('../assets/art/lab-sunny.jpg') center/cover fixed;padding:18px 20px 40px}
+.page-wrap.plain{background:#eef3f3}
+.page-wrap.wash{background-color:rgba(230,238,236,.92);background-blend-mode:lighten}
+.panel{max-width:1100px;margin:0 auto;background:rgba(255,252,246,.94);
+  border-radius:22px;padding:22px 24px;box-shadow:0 12px 40px rgba(15,61,69,.12)}
+.panel h1,.panel h2{font-family:Changa,Cairo,sans-serif;color:var(--navy);margin:0 0 8px}
+.panel h1{font-size:30px} .panel h2{font-size:24px}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:#e6f4f4;color:var(--teal-d);
+  border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;margin-bottom:10px}
+.kicker.v{background:#f3eaff;color:var(--violet)}
+.kicker.o{background:#fff0e8;color:var(--orange)}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.card{
+  background:#fff;border-radius:18px;padding:14px;text-decoration:none;color:inherit;
+  box-shadow:0 8px 22px rgba(15,61,69,.08);border:1px solid #e8eeee;display:flex;flex-direction:column;gap:8px;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,61,69,.14)}
+.card img.thumb{width:100%;height:140px;object-fit:cover;background:#f4f7f7;border-radius:12px}
+.card b{font-size:18px;color:var(--navy)}
+.card p{margin:0;font-size:16px;color:#4a5a60}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* Lesson stepper */
+.lesson{display:flex;flex-direction:column;height:100%;min-height:0;background:#1a2e32}
+.lesson-body{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:0;min-height:0}
+.lesson-art{position:relative;background:#0f1c20;display:flex;align-items:center;justify-content:center;min-height:0}
+.lesson-art img{width:100%;height:100%;object-fit:contain;background:#0f1c20}
+.lesson-side{background:var(--cream);padding:18px 20px;overflow:auto}
+.lesson-side .eq{font-size:26px;font-weight:800;direction:ltr;text-align:center;
+  background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.step-dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.step-dots button{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);
+  background:#fff;font-weight:800;font-size:18px;color:var(--navy)}
+.step-dots button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.caption{font-size:20px;font-weight:700;color:var(--navy);margin:0 0 8px}
+/* Next-step pointer */
+.next-pointer{
+  position:fixed;width:38px;height:38px;pointer-events:none;z-index:12;display:none;
+  animation:bob .8s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));
+}
+.next-pointer.show{display:block}
+.next-pointer svg{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(7px)}}
+/* Sims / lab */
+.sim-wrap,.lab-wrap{display:flex;flex-direction:column;height:100%;min-height:0;background:#1a2e32}
+.sim-stage{position:relative;flex:1;min-height:0;touch-action:none;overflow:hidden}
+.sim-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+.sim-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sim-dock{background:var(--cream);padding:10px 16px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.sim-dock label{display:flex;flex-direction:column;font-size:14px;font-weight:700;color:var(--navy);min-width:140px}
+.sim-dock input[type=range]{width:160px;touch-action:none}
+.readout{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.readout b{background:#fff;border-radius:12px;padding:6px 12px;font-size:18px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);direction:ltr}
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.mode-tabs button{border:0;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;color:var(--navy)}
+.mode-tabs button.on{background:var(--teal);color:#fff}
+/* Atom / bond boards */
+.atom-ui,.bond-ui{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column}
+.el-tray{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center}
+.el-tray button{width:52px;height:52px;border-radius:12px;border:2px solid #fff;
+  background:rgba(255,252,246,.92);font-weight:800;font-size:16px;color:var(--navy)}
+.el-tray button.on{background:var(--teal);color:#fff}
+.cfg-line{text-align:center;font-size:22px;font-weight:800;color:#fff;
+  text-shadow:0 2px 8px #000;padding:4px;direction:ltr}
+/* Games */
+.game-ui{max-width:980px;margin:0 auto}
+.game-board{display:grid;gap:12px;margin-top:12px}
+.game-board.cols{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.gcard{background:#fff;border-radius:16px;padding:10px;border:3px solid transparent;
+  box-shadow:0 6px 16px rgba(0,0,0,.08);cursor:pointer;text-align:center;font-weight:800;color:var(--navy)}
+.gcard img{width:100%;height:84px;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.gcard.on{border-color:var(--teal)}
+.gcard.ok{border-color:var(--ok);background:#eefaf2}
+.gcard.bad{border-color:var(--bad);background:#fff1f1}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;min-height:160px}
+.bin{background:#fff;border-radius:18px;padding:10px;border:2px dashed #c9d6d6;min-height:88px}
+.bin h3{margin:0 0 8px;text-align:center}
+.score-banner{font-size:24px;font-weight:800;text-align:center;margin:10px 0;color:var(--navy)}
+/* Maps */
+.map-stage{position:relative;max-width:720px;margin:0 auto}
+.map-stage img{width:100%;height:auto;border-radius:8px}
+.map-dot{position:absolute;transform:translate(50%,-50%);background:var(--glass);
+  border-radius:14px;padding:6px 10px;font-weight:800;font-size:16px;color:var(--navy);
+  box-shadow:0 6px 16px rgba(0,0,0,.2);text-decoration:none;white-space:nowrap}
+.map-dot:hover{background:#fff;transform:translate(50%,-50%) scale(1.05)}
+/* Worksheets */
+.ws-sheet{background:#fff;padding:12px}
+.ws-copy{border:1px solid #ccc;border-radius:8px;padding:10px 14px;margin:0}
+.ws-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:8px}
+.ws-head img{width:46px;height:46px;object-fit:contain}
+.ws-head h2{margin:0;font-size:18px}
+.ws-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0 8px}
+.ws-meta span{border-bottom:1px dotted #333;min-width:140px;display:inline-block}
+.ws-q{margin:4px 0;font-size:14px}
+.ws-vis{display:flex;gap:8px;margin:6px 0}
+.ws-vis img{height:70px;width:auto;border-radius:8px;object-fit:cover}
+.cut-line{display:flex;align-items:center;gap:8px;margin:8px 0;color:#555;font-size:14px}
+.cut-line:before,.cut-line:after{content:"";flex:1;border-top:2px dashed #333}
+.ws-toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.choices label{display:inline-block;margin:0 6px;font-weight:600} .choices .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* Book */
+.book-wrap{display:flex;flex-direction:column;height:100%;background:#1c2430}
+.book-tools{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;background:#141a22;color:#fff;flex-wrap:wrap}
+.book-tools button{background:#2a3340;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:18px}
+.book-tools input{width:70px;text-align:center;font-size:18px;font-weight:800;border-radius:8px;border:0;padding:6px}
+.book-view{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:8px;min-height:0}
+.book-view img{max-height:100%;width:auto;height:auto;max-width:100%;box-shadow:0 8px 30px rgba(0,0,0,.5);background:#fff}
+/* Lab choices */
+.lab-choices{position:absolute;inset:auto 16px 16px 16px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lab-choices button{background:var(--glass);border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:18px}
+.lab-choices button.on{background:var(--teal);color:#fff}
+/* Board mode */
+body.board{font-size:24px}
+body.board .brand-text b{font-size:26px}
+body.board .pin{font-size:24px}
+body.board .instr{font-size:24px;min-height:64px}
+body.board .site-footer{font-size:18px}
+body.board .caption,.body.board .card b{font-size:22px}
+/* Print */
+@media print{
+  body{background:#fff;display:block;height:auto;font-size:12px}
+  .topbar,.site-footer,.no-print,.instr,.nav-pills,#nav{display:none!important}
+  #app{overflow:visible;height:auto}
+  .page-wrap{background:#fff;padding:0}
+  .panel{box-shadow:none;background:#fff}
+  .ws-sheet{padding:0}
+  .ws-copy{break-inside:avoid}
+  @page{size:A4;margin:10mm}
+}
+@media (max-width:900px){
+  .lesson-body{grid-template-columns:1fr}
+  .lesson-art{min-height:220px}
+}
+/* Phone / small tablet: reflow header, home, and inner pages.
+   Desktop (1280) and body.board are unchanged. */
+@media (max-width:800px){
+  /* Keep the header/app/footer shell; #app scrolls so lesson/sim/lab still fill the viewport. */
+  html,body{height:100%;overflow:hidden}
+  body{font-size:18px;display:flex;flex-direction:column}
+  #app{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .lesson,.sim-wrap,.lab-wrap,.book-wrap{min-height:0}
+  .next-pointer{display:none!important} /* desktop teaching cue lands poorly on a phone */
+
+  /* Header: logo + title on top, nav as a horizontal scrolling row below */
+  .topbar{
+    flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:8px;padding:8px 10px 8px;min-height:0;
+  }
+  .brand{min-width:0;gap:8px}
+  .brand-text{min-width:0}
+  .brand-text b{white-space:normal;font-size:18px;line-height:1.3}
+  .brand-text span{font-size:12px;line-height:1.35;white-space:normal}
+  .logo{width:44px;height:44px;flex-shrink:0}
+  .nav-pills{
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;gap:6px;padding:2px 0 8px;
+    scrollbar-width:thin;
+  }
+  .nav-pills a,.nav-pills button,.pill-btn{
+    flex:0 0 auto;white-space:nowrap;padding:7px 12px;font-size:14px;
+  }
+  .ico-btn{width:36px;height:36px;flex-shrink:0}
+
+  /* Footer stays readable above the Netlify badge on published builds */
+  .site-footer{flex-shrink:0;position:relative;z-index:15;padding:10px 14px 56px;font-size:14px;line-height:1.55;white-space:normal}
+
+  /* Home: stacked flow instead of an absolute overlay */
+  .home{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    height:auto;min-height:0;padding:10px 10px 18px;align-content:start;
+  }
+  .home-bg{
+    position:relative;inset:auto;grid-column:1/-1;height:160px;width:100%;
+    object-fit:cover;object-position:12% 42%;border-radius:14px;
+  }
+  .home-units{
+    position:relative;top:auto;right:auto;left:auto;
+    grid-column:1/-1;display:flex;flex-direction:column;gap:8px;
+    pointer-events:none;padding:0;
+  }
+  .home-units a{
+    pointer-events:auto;flex:none;max-width:none;width:100%;
+    padding:10px 12px;
+  }
+  .home-units h2{font-size:17px;line-height:1.35;white-space:normal}
+  .home-units .k{font-size:13px}
+  .pin{
+    position:relative;top:auto!important;left:auto!important;right:auto!important;
+    white-space:normal;font-size:16px;padding:10px 12px;line-height:1.35;
+    box-shadow:0 4px 12px rgba(0,0,0,.14);
+  }
+  .pin em{font-size:12px}
+
+  /* Inner pages */
+  .page-wrap{padding:12px 12px 28px;background-attachment:scroll}
+  .panel{padding:14px 14px;border-radius:16px}
+  .panel h1{font-size:22px}
+  .panel h2{font-size:18px}
+  .grid-cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .card{padding:10px}
+  .card img.thumb{height:110px}
+  .card b{font-size:16px}
+  .card p{font-size:14px}
+
+  .instr{flex-wrap:wrap;padding:8px 10px;min-height:0;font-size:16px;gap:8px}
+  .instr p{flex:1 1 100%}
+  .instr .actions,.instr .mode-tabs{flex-wrap:wrap}
+  .btn-go,.btn{padding:8px 14px;font-size:16px}
+
+  .lesson-art{min-height:180px}
+  .lesson-side{padding:12px 12px}
+  .lesson-side .eq{font-size:18px;padding:8px}
+  .caption{font-size:17px}
+
+  .sim-dock{padding:8px 10px 10px;gap:8px}
+  .sim-dock label{min-width:0;flex:1 1 140px;font-size:13px}
+  .sim-dock input[type=range]{width:100%;max-width:100%}
+  .readout b{font-size:15px;padding:5px 8px}
+  .el-tray button{width:44px;height:44px;font-size:14px}
+  .cfg-line{font-size:16px}
+  .lab-choices{inset:auto 8px 8px 8px}
+  /* Only the conductivity photos must stay fully in frame; other sims keep cover. */
+  .sim-bg[src*="lab-circuit"]{object-fit:contain!important;object-position:center!important;background:#0f1c20}
+
+  .game-board.cols{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .bins{grid-template-columns:1fr;min-height:0}
+  .gcard img{height:72px}
+  .score-banner{font-size:18px}
+
+  .map-stage{max-width:100%}
+  .map-dot{font-size:13px;padding:5px 8px;white-space:normal;max-width:46%}
+
+  .ws-toolbar{margin-bottom:8px}
+  .ws-head h2{font-size:16px}
+  .ws-q{font-size:13px}
+
+  .book-tools{padding:6px 8px;gap:6px}
+  .book-tools button{padding:6px 10px;font-size:15px}
+  .book-view{padding:6px}
+}
+
+/* ===== Phone: lesson picture must not swallow the caption (added) ===== */
+@media (max-width:800px){
+  .lesson-art{min-height:0}
+  .lesson-art img{width:100%;height:auto;max-height:34vh;max-height:34dvh;object-fit:contain}
+  .lesson-body{display:flex;flex-direction:column}
+  .lesson-side{overflow:visible}
+  .card img.thumb{max-width:100%}
+}
+
+/* ===== Slim header/footer on phones (added) ===== */
+@media (max-width:700px){
+  .site-footer.slimfoot{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-height:0;margin:0;padding:4px 8px;padding-right:150px;font-size:11px;line-height:1.2;border-top-width:1px}
+  .site-footer.slimfoot img{width:auto;height:18px;border-radius:4px;flex:none}
+  .site-footer.slimfoot span+span{padding-inline-start:8px;border-inline-start:1px solid rgba(255,255,255,.35)}
+  .site-footer.slimfoot b{font-weight:600}
+}
+
+@media (max-width:800px){
+  .site-footer.slimfoot{padding:4px 8px;padding-right:150px;font-size:11px}
+  .topbar{flex-direction:row;align-items:center;gap:8px;padding:4px 8px}
+  .brand{flex:0 0 auto;gap:6px}.logo{width:30px;height:30px}
+  .brand-text b{font-size:13px;white-space:nowrap;line-height:1.2}.brand-text span{display:none}
+  .nav-pills{flex:1 1 auto;min-width:0;padding:0}
+  .nav-pills a,.nav-pills button,.pill-btn{padding:4px 10px;font-size:12.5px}
+  .ico-btn{width:30px;height:30px}
+  .instr{padding:4px 8px;gap:6px;font-size:13px;line-height:1.35}
+  .instr p{font-size:13px}
+  .instr .btn,.instr .btn-go,.instr button{padding:3px 10px;font-size:12.5px}
+  .sim-dock{padding:4px 8px 6px}
+  /* lesson picture never overlaps the title/caption */
+  .lesson{height:auto;min-height:100%}
+  .lesson-body{flex:0 0 auto;min-height:0;overflow:visible}
+  .lesson-art{flex:0 0 auto;min-height:0;position:relative}
+  .lesson-art img{height:auto;max-height:30vh;max-height:30dvh}
+  .lesson-side{flex:0 0 auto;position:relative;z-index:1}
+}
