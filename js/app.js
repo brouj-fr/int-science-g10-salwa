@@ -34,6 +34,9 @@
     else { x = r.left + r.width/2 - 19; y = r.bottom + 8; }
     // Never flip to the right of a left-edge button (it would cover the next control).
     if(place==="left" && r.left < 56){ x = r.left + r.width/2 - 19; y = r.bottom + 8; }
+    // Keep the arrow off other controls: if its spot lands on a different button/link, drop below the target instead.
+    (function(){ const hit=document.elementFromPoint(Math.min(window.innerWidth-2,Math.max(2,x+19)), Math.min(window.innerHeight-2,Math.max(2,y+19)));
+      if(hit && hit!==p && !p.contains(hit) && hit!==target && !target.contains(hit) && hit.closest("button,a,label,input,select,.btn,.pill-btn")){ x = r.left + r.width/2 - 19; y = r.bottom + 10; } })();
     x = Math.min(window.innerWidth-44, Math.max(8,x));
     y = Math.min(window.innerHeight-44, Math.max(8,y));
     p.style.left = x+"px"; p.style.top = y+"px";

@@ -367,3 +367,23 @@ body.board .caption,.body.board .card b{font-size:22px}
   .lesson-art img{height:auto;max-height:30vh;max-height:30dvh}
   .lesson-side{flex:0 0 auto;position:relative;z-index:1}
 }
+
+/* ===== Desktop footer + header + images (added) ===== */
+@media (min-width:701px){
+  .site-footer.slimfoot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;min-height:0;height:36px;box-sizing:border-box;margin:0;padding:0 16px;font-size:13px;line-height:1.2;border-top-width:1px;text-align:center}
+  .site-footer.slimfoot img{width:auto;height:20px;border-radius:4px;flex:none}
+  .site-footer.slimfoot span+span{padding-inline-start:12px;border-inline-start:1px solid rgba(255,255,255,.35)}
+}
+@media (min-width:801px) and (max-width:1366px){
+  .topbar{flex-wrap:nowrap;gap:10px;padding:6px 12px}
+  .brand{flex:0 0 auto;min-width:0}.brand-text b{font-size:17px}.brand-text span{display:none}.logo{width:40px;height:40px}
+  .nav-pills{flex-wrap:nowrap;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .nav-pills::-webkit-scrollbar{display:none}
+  .nav-pills a,.nav-pills button,.pill-btn{padding:5px 10px;font-size:13px;white-space:nowrap;flex:none}
+}
+@media (min-width:801px){
+  .lesson-art img{object-fit:cover}
+  .lesson-side{display:flex;flex-direction:column;justify-content:center;justify-content:safe center}
+  .map-stage{max-width:520px}
+  .choices label,.choices .ltr{font-size:15px}
+}
