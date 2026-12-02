@@ -4,9 +4,9 @@
   const app = () => $("#app");
   const NAV = [
     {hash:"#home", label:"الرئيسية"},
-    {hash:"#lessons", label:"الدروس المصوّرة"},
+    {hash:"#lessons", label:"الدروس"},
+    {hash:"#lab", label:"مختبر التجارب"},
     {hash:"#sim", label:"المحاكاة"},
-    {hash:"#lab", label:"المختبر"},
     {hash:"#games", label:"الألعاب"},
     {hash:"#worksheets", label:"أوراق العمل"},
     {hash:"#maps", label:"الخرائط الذهنية"},
@@ -69,6 +69,16 @@
     const cls = U.id==="phys"?"": U.id==="chem1"?" v":" o";
     return `<span class="kicker${cls}">${U.num} · ${U.subject} — ${U.short}</span>`;
   }
+  /* مسار الصور: thumbs/ و lab/ و fall/ و lessons/ تحت assets/، والباقي تحت assets/art/ */
+  function imgPath(p){
+    if(!p) return "";
+    if(/^(assets\/|data:|https?:)/.test(p)) return p;
+    return /^(thumbs|lab|fall|lessons|pages|img)\//.test(p) ? "assets/"+p : "assets/art/"+p;
+  }
+  /* تنظيف عند مغادرة الصفحة (مؤقتات، rAF، مستمعات) */
+  let leaveFns = [];
+  function onLeave(fn){ if(typeof fn==="function") leaveFns.push(fn); }
+  function runLeave(){ const f=leaveFns; leaveFns=[]; f.forEach(fn=>{ try{ fn(); }catch(e){ console.warn(e); } }); }
 
   function renderHome(){
     renderNav("home");
@@ -83,43 +93,69 @@
               <h2>${u.title}</h2>
             </a>`).join("")}
         </nav>
-        <a class="pin p-sim" href="#sim"><i></i>المحاكاة<em>مسار الحركة</em></a>
-        <a class="pin p-les" href="#lessons"><i></i>الدروس المصوّرة<em>الكتاب المصوَّر</em></a>
-        <a class="pin p-gam" href="#games"><i></i>الألعاب<em>طاولة التحديات</em></a>
+        <a class="pin p-sim" href="#sim"><i></i>المحاكاة<em>الحركة والذرة والرابطة</em></a>
+        <a class="pin p-les" href="#lessons"><i></i>الدروس<em>${SCI.lessons.length} بطاقة مصوّرة</em></a>
+        <a class="pin p-gam" href="#games"><i></i>الألعاب<em>${SCI.games.length} تحدّيات</em></a>
         <a class="pin p-ws" href="#worksheets"><i></i>أوراق العمل<em>للطباعة والحل</em></a>
         <a class="pin p-map" href="#maps"><i></i>الخرائط الذهنية<em>لوحة الربط</em></a>
-        <a class="pin p-lab" href="#lab"><i></i>المختبر<em>تجارب الكيمياء والحركة</em></a>
+        <a class="pin p-lab" href="#lab"><i></i>مختبر التجارب<em>${labList().length} تجارب من أنشطة الكتاب</em></a>
       </section>`;
   }
 
-  function lessonsOf(uid){
-    return uid ? SCI.lessons.filter(l=>l.unit===uid) : SCI.lessons;
-  }
+  const ttl = L => L.title.indexOf(L.code)===0 ? L.title : L.code+" "+L.title;
+  const byBook = () => SCI.lessons.slice().sort((a,b)=>a.pdf-b.pdf);
+  function labList(){ return window.SCILabs ? SCILabs.list() : (SCI.labs||[]); }
 
   function renderLessons(id, q){
     renderNav("lessons");
     const params = new URLSearchParams((location.hash.split("?")[1]||q||""));
     const uid = params.get("u");
     if(!id){
-      const list = lessonsOf(uid);
-      const title = uid ? (SCI.units.find(u=>u.id===uid)||{}).title : "الدروس المصوّرة";
+      const units = uid ? SCI.units.filter(u=>u.id===uid) : SCI.units;
       app().innerHTML = `<div class="page-wrap wash"><div class="panel">
-        ${uid?unitKicker(uid):'<span class="kicker">كل الوحدات</span>'}
-        <h1>${title||"الدروس المصوّرة"}</h1>
-        <p>كل درس خطوات مصوّرة من الكتاب، بضغطات قصيرة وليس جدران نص.</p>
+        <span class="kicker">${uid?"وحدة واحدة":"كل الوحدات"}</span>
+        <h1>الدروس</h1>
+        <p>${SCI.lessons.filter(l=>!l.assess && !/kw$/.test(l.id)).length} درساً مع «من وطني» و«بيئة بلادي» وتقويم كل وحدة، مرتّبة حسب الكتاب.</p>
         <div class="actions">${SCI.units.map(u=>`<a class="btn ${u.id==="chem1"?"violet":u.id==="chem2"?"orange":""} ${uid===u.id?"":"ghost"}" href="#lessons?u=${u.id}">${u.num} ${u.short}</a>`).join("")}
-          <a class="btn ghost" href="#lessons">الكل</a></div>
-        <div class="grid-cards">
-          ${list.map(l=>`<a class="card" href="#lessons/${l.id}">
-            <img class="thumb" src="assets/art/${l.thumb}" alt="">
-            <b>${l.code} ${l.title}</b>
+          <a class="btn ${uid?"ghost":""}" href="#lessons">الكل</a></div>
+        ${units.map(u=>`<section class="unit-block ${u.cls}">
+          <header class="unit-head"><span class="un">${u.num}</span><div><small>${u.subject}</small><h2>${u.title}</h2></div><a class="btn ghost sm" href="#book/${u.pdf}">افتتاحية الوحدة في الكتاب</a></header>
+          <div class="grid-cards lessons-grid">
+          ${byBook().filter(l=>l.unit===u.id).map(l=>`<a class="card lcard${l.assess?" assess":""}" href="#lessons/${l.id}">
+            <img class="thumb" src="${imgPath(l.thumb)}" alt="" loading="lazy">
+            <span class="lcode">${l.code}</span>
+            <b>${l.title}</b>
             <p>صفحة الكتاب ${l.page}</p>
           </a>`).join("")}
-        </div>
+          </div></section>`).join("")}
       </div></div>`;
       return;
     }
     const L = SCI.lessons.find(x=>x.id===id) || SCI.lessons[0];
+    const order = byBook(), i = order.indexOf(L);
+    const nb = x => x ? {id:x.id, title:x.title, href:"#lessons/"+x.id} : null;
+    if(window.SCI_LESSONS && SCI_LESSONS.has(L.id)){
+      const def = SCI_LESSONS.get(L.id);
+      app().innerHTML = `<div class="sci-lesson" data-lesson="${L.id}" data-unit="${L.unit}"></div>`;
+      const box = app().firstElementChild;
+      const page = def.page || L.page;
+      const ctx = {id:L.id, unit:def.unit||L.unit, page, pdf:page+1, title:def.title||L.title,
+        openBook:n=>window.openBookPage(n), backHref:"#lessons?u="+L.unit,
+        next:nb(order[i+1]), prev:nb(order[i-1]), asset:p=>"assets/"+p, shuffle, worksheetHref:"#worksheets/"+L.id};
+      if(typeof def.destroy==="function") onLeave(()=>def.destroy());
+      try{ def.render(box, ctx); }
+      catch(e){ console.error("lesson render failed", L.id, e); box.innerHTML = `<div class="page-wrap wash"><div class="panel"><h1>${L.title}</h1><p>تعذّر عرض الدرس.</p><a class="btn" href="#book/${L.pdf}">افتح صفحة الكتاب</a></div></div>`; }
+      window.dispatchEvent(new CustomEvent("sci:lesson-ready",{detail:{id:L.id}}));
+      return;
+    }
+    if(L.id==="p32" && window.SCIFreefall){ SCIFreefall.mount(app()); return; }
+    if(L.assess && window.SCIWorksheets){ SCIWorksheets.mountAssess(app(), L); return; }
+    if(!L.steps || !L.steps.length){
+      app().innerHTML = `<div class="page-wrap wash"><div class="panel soon">${unitKicker(L.unit)}<h1>${ttl(L)}</h1>
+        <img class="soon-img" src="${imgPath(L.thumb)}" alt=""><p>هذا الدرس قيد الإعداد. يمكنك فتحه الآن في عارض الكتاب.</p>
+        <div class="actions"><a class="btn-go" href="#book/${L.pdf}">صفحة الكتاب ${L.page}</a><a class="btn ghost" href="#lessons?u=${L.unit}">الدروس</a></div></div></div>`;
+      return;
+    }
     let step = 0;
     function paint(){
       const s = L.steps[step];
@@ -131,19 +167,20 @@
             <div class="actions" style="margin:0">
               <a class="btn ghost" href="#lessons?u=${L.unit}">الدروس</a>
               <a class="btn ghost" href="#book/${L.pdf}">صفحة الكتاب ${L.page}</a>
+              <a class="btn ghost" href="#worksheets/${L.id}">ورقة العمل</a>
               ${step>0?`<button type="button" class="btn ghost" id="prevBtn">السابق</button>`:""}
               <button type="button" class="btn-go" id="nextBtn">${last?"إنهاء الدرس":"التالي"}</button>
             </div>
           </div>
           <div class="lesson-body" style="position:relative">
             ${pointerSVG()}
-            <div class="lesson-art"><img src="assets/art/${s.img}" alt="${L.title}"></div>
+            <div class="lesson-art"><img src="${imgPath(s.img)}" alt="${L.title}"></div>
             <aside class="lesson-side">
               ${unitKicker(L.unit)}
-              <h1>${L.code} ${L.title}</h1>
+              <h1>${ttl(L)}</h1>
               <p class="caption">${s.caption}</p>
               ${s.eq?`<div class="eq ltr">${s.eq}</div>`:""}
-              <div class="step-dots">${L.steps.map((_,i)=>`<button type="button" class="${i===step?"on":""}" data-s="${i}">${i+1}</button>`).join("")}</div>
+              <div class="step-dots">${L.steps.map((_,k)=>`<button type="button" class="${k===step?"on":""}" data-s="${k}">${k+1}</button>`).join("")}</div>
             </aside>
           </div>
         </div>`;
@@ -160,25 +197,27 @@
 
   function renderCards(kind){
     renderNav(kind);
-    const items = kind==="sim"?SCI.sims : kind==="lab"?SCI.labs : kind==="games"?SCI.games : kind==="maps"?SCI.maps : SCI.worksheets;
-    const titles = {sim:"المحاكاة التفاعلية", lab:"المختبر الافتراضي", games:"الألعاب المصوّرة", maps:"الخرائط الذهنية", worksheets:"أوراق العمل"};
+    const items = kind==="sim"?SCI.sims : kind==="lab"?labList() : kind==="games"?SCI.games : kind==="maps"?SCI.maps : (window.SCIWorksheets?SCIWorksheets.cards():[]);
+    const titles = {sim:"المحاكاة التفاعلية", lab:"مختبر التجارب", games:"الألعاب", maps:"الخرائط الذهنية", worksheets:"أوراق العمل"};
     const hints = {
-      sim:"اختاري محاكاة ثم اتبعي شريط التعليمات في الأعلى. حرّكي المنزلقات بإصبعك أو بالفأرة.",
-      lab:"تجارب من الكتاب: قياس التسارع، الريشة والعملة، والتوصيل الكهربائي.",
-      games:"العبي وتلقّي الدرجة فوراً، ويمكنك إعادة المحاولة.",
-      maps:"اضغطي على أي عقدة في الخريطة للانتقال إلى الدرس.",
-      worksheets:"كل ورقة بنسختين في صفحة A4 وبينهما خط القص. الخيارات تُبعثر تلقائياً، ويمكنك الحل على الشاشة أو الطباعة."
+      sim:"اختر محاكاة ثم اتبع شريط التعليمات في الأعلى. حرّك المنزلقات بإصبعك أو بالفأرة.",
+      lab:"تجربة لكل نشاط عملي في الكتاب: أدوات، تنبيه أمان، خطوات بالضغط والسحب، نتيجة مرئية، جدول بيانات، وسؤال استنتاج.",
+      games:"العب واحصل على الدرجة فوراً، ويمكنك إعادة المحاولة. الإجابات تُبعثر في كل مرة.",
+      maps:"اضغط على أي عقدة في الخريطة للانتقال إلى الدرس.",
+      worksheets:"ورقة لكل درس، بنسختين في صفحة A4 بينهما خط القص. الخيارات تُبعثر تلقائياً، ويمكن الحل والتصحيح على الشاشة أو الطباعة."
     };
+    const grouped = kind!=="maps";
+    const card = it => `<a class="card" href="#${kind}/${it.id}">
+          <img class="thumb" src="${imgPath(it.img||it.thumb||("map-"+it.id+".jpg"))}" alt="" loading="lazy">
+          <b>${it.title}</b>
+          <p>${it.blurb||""}</p>
+        </a>`;
     app().innerHTML = `<div class="page-wrap wash"><div class="panel">
       <span class="kicker">${titles[kind]}</span>
       <h1>${titles[kind]}</h1>
       <p>${hints[kind]}</p>
-      <div class="grid-cards">${items.map(it=>`
-        <a class="card" href="#${kind}/${it.id}">
-          <img class="thumb" src="assets/art/${it.img||it.thumb||("map-"+it.id+".jpg")}" alt="">
-          <b>${it.title}</b>
-          <p>${it.blurb||""}</p>
-        </a>`).join("")}</div>
+      ${grouped ? SCI.units.map(u=>{ const its=items.filter(it=>it.unit===u.id); return its.length?`<section class="unit-block ${u.cls}"><header class="unit-head slim"><span class="un">${u.num}</span><div><small>${u.subject}</small><h2>${u.short}</h2></div></header><div class="grid-cards">${its.map(card).join("")}</div></section>`:""; }).join("")
+        : `<div class="grid-cards">${items.map(card).join("")}</div>`}
     </div></div>`;
   }
 
@@ -189,7 +228,7 @@
     app().innerHTML = `<div class="page-wrap wash"><div class="panel">
       <span class="kicker">خريطة ذهنية</span>
       <h1>${m.title}</h1>
-      <p>اضغطي العقدة للانتقال إلى الدرس المرتبط.</p>
+      <p>اضغط العقدة للانتقال إلى الدرس المرتبط.</p>
       <div class="map-stage">
         <img src="assets/art/${m.img}" alt="${m.title}">
         ${m.nodes.map(n=>`<a class="map-dot" href="${n.href}" style="right:${n.x};top:${n.y}">${n.label}</a>`).join("")}
@@ -205,106 +244,93 @@
   }
 
   function renderWorksheets(id){
-    renderNav("worksheets");
     if(!id){ renderCards("worksheets"); return; }
-    const w = SCI.worksheets.find(x=>x.id===id) || SCI.worksheets[0];
-    const copies = [0,1].map(copy => {
-      const qs = w.qs.map((q,i) => {
-        const order = shuffle(q.opts.map((t,k)=>({t,k})));
-        return {i, q:q.q, order, a:q.a};
-      });
-      return qs;
-    });
-    function copyHTML(qs, suffix){
-      const head = `<div class="ws-head">
-        <img src="assets/img/logo.png" alt="شعار ثانوية سلوى">
-        <div>
-          <h2>${w.title}</h2>
-          <div>العلوم المتكاملة SC101 — ثانوية سلوى نظام المسارات</div>
-        </div>
-      </div>
-      <div class="ws-meta">
-        <span>الاسم: ………………</span>
-        <span>الصف: ………………</span>
-        <span>التاريخ: ………………</span>
-      </div>
-      <div class="ws-vis"><img src="assets/art/${w.img}" alt=""></div>`;
-      const body = qs.map((q,i)=>`<div class="ws-q" data-a="${q.a}">
-        <b>${i+1}.</b> ${q.q}
-        <div class="choices">${q.order.map(o=>`
-          <label><input type="radio" name="q${suffix}_${i}" data-k="${o.k}"> <span class="ltr">${o.t}</span></label>`).join("")}</div>
-      </div>`).join("");
-      return `<section class="ws-copy" data-copy="${suffix}">${head}${body}
-        <p style="font-size:13px;margin-top:8px">${SCI.credit}</p>
-      </section>`;
-    }
-    app().innerHTML = `<div class="page-wrap plain"><div class="panel">
-      <div class="ws-toolbar no-print">
-        <button class="btn" type="button" onclick="window.print()">طباعة الورقة</button>
-        <button class="btn gold" type="button" id="checkWs">تحقّقي من إجاباتي</button>
-        <a class="btn ghost" href="#worksheets">كل الأوراق</a>
-        <span class="score-banner" id="wsScore"></span>
-      </div>
-      <div class="ws-sheet">
-        ${copyHTML(copies[0], "a")}
-        <div class="cut-line">✂ خط القص</div>
-        ${copyHTML(copies[1], "b")}
-      </div>
-    </div></div>`;
-    $("#checkWs").onclick = () => {
-      let ok=0, tot=0;
-      app().querySelectorAll(".ws-copy").forEach(sec => {
-        sec.querySelectorAll(".ws-q").forEach(row => {
-          tot++;
-          const ans = +row.dataset.a;
-          const picked = row.querySelector("input:checked");
-          row.style.background = "";
-          if(picked && +picked.dataset.k===ans){ ok++; row.style.background="#eefaf2"; }
-          else { row.style.background="#fff1f1"; }
-        });
-      });
-      $("#wsScore").textContent = `الدرجة: ${ok} / ${tot}`;
-    };
+    if(window.SCIWorksheets) SCIWorksheets.mount(id);
   }
 
+  /* عارض الكتاب: قائمة القفز، رقم الصفحة، تكبير، سحب وأسهم، ملء الشاشة، تحميل كسول */
   function renderBook(page){
     renderNav("book");
-    let p = Math.max(1, Math.min(SCI.bookPages, parseInt(page||"1",10)||1));
-    const go = n => { location.hash = "#book/"+n; };
-    function paint(){
-      app().innerHTML = `<div class="book-wrap">
-        <div class="instr">
-          <p>عارض الكتاب الرسمي — الصفحة ${p} من ${SCI.bookPages}. تنقّلي بالأسهم.</p>
-        </div>
-        <div class="book-tools no-print">
-          <a class="ico-btn" href="#home">⌂</a>
-          <button type="button" id="bp">السابق</button>
-          <input id="bpn" type="text" value="${p}" inputmode="numeric">
-          <button type="button" id="bn">التالي</button>
-        </div>
-        <div class="book-view"><img src="assets/pages/p${String(p).padStart(3,"0")}.jpg" alt="صفحة ${p}"></div>
-      </div>`;
-      $("#bp").onclick = () => { if(p>1){ p--; paint(); } };
-      $("#bn").onclick = () => { if(p<SCI.bookPages){ p++; paint(); } };
-      $("#bpn").onchange = ev => {
-        const n = parseInt(ev.target.value,10);
-        if(n>=1 && n<=SCI.bookPages){ p=n; paint(); }
-      };
+    const N = SCI.bookPages;
+    let p = Math.max(1, Math.min(N, parseInt(page||"1",10)||1)), zoom = 1;
+    const src = n => `assets/pages/p${String(n).padStart(3,"0")}.jpg`;
+    const label = n => n===1 ? "الغلاف" : "صفحة "+(n-1);
+    const opts = [`<option value="1">الغلاف</option>`].concat(SCI.units.map(u=>`<optgroup label="${u.num} · ${u.short}">
+        <option value="${u.pdf}">افتتاحية: ${u.title}</option>
+        ${byBook().filter(l=>l.unit===u.id).map(l=>`<option value="${l.pdf}">${ttl(l)} — ${l.page}</option>`).join("")}</optgroup>`)).join("");
+    app().innerHTML = `<div class="bk" id="bk">
+      <div class="bk-bar no-print">
+        <select id="bkJump" aria-label="انتقل إلى درس">${opts}</select>
+        <span class="bk-nav">
+          <button type="button" class="bk-btn" id="bkPrev" title="الصفحة السابقة (→)">‹ السابقة</button>
+          <label class="bk-pg">صفحة <input id="bkNum" type="text" inputmode="numeric" class="ltr" aria-label="رقم الصفحة"> <small class="ltr" id="bkOf"></small></label>
+          <button type="button" class="bk-btn" id="bkNext" title="الصفحة التالية (←)">التالية ›</button>
+        </span>
+        <span class="bk-zoom">
+          <button type="button" class="bk-btn" id="bkOut" aria-label="تصغير">−</button>
+          <b class="ltr" id="bkZ">100%</b>
+          <button type="button" class="bk-btn" id="bkIn" aria-label="تكبير">+</button>
+          <button type="button" class="bk-btn" id="bkFit">ملاءمة</button>
+          <button type="button" class="bk-btn" id="bkFs">ملء الشاشة</button>
+        </span>
+      </div>
+      <div class="bk-view" id="bkView"><div class="bk-page" id="bkPage"><img id="bkImg" alt="" decoding="async"><span class="bk-load">…</span></div></div>
+      <p class="bk-hint no-print">اسحب يميناً أو يساراً للتنقّل، أو استخدم الأسهم في لوحة المفاتيح. الكتاب يُقرأ من اليمين إلى اليسار.</p>
+    </div>`;
+    const img=$("#bkImg"), view=$("#bkView"), pg=$("#bkPage"), bk=$("#bk");
+    let pre = null;
+    function show(){
+      pg.classList.add("loading");
+      img.onload = () => { pg.classList.remove("loading"); };
+      img.onerror = () => { pg.classList.remove("loading"); };
+      img.src = src(p); img.alt = label(p);
+      $("#bkNum").value = p===1 ? "0" : String(p-1);
+      $("#bkOf").textContent = `/ ${N-1}`;
+      $("#bkPrev").disabled = p<=1; $("#bkNext").disabled = p>=N;
+      const js=$("#bkJump"); let best="1"; [...js.options].forEach(o=>{ if(+o.value<=p && +o.value>=+best) best=o.value; }); js.value=best;
+      if(p<N){ pre = new Image(); pre.src = src(p+1); }
+      history.replaceState(null, "", "#book/"+p);
+      view.scrollTop = 0;
     }
-    paint();
+    function go(n){ n=Math.max(1,Math.min(N,n)); if(n!==p){ p=n; show(); } }
+    function setZoom(z){ zoom=Math.max(1,Math.min(3,Math.round(z*4)/4)); pg.style.setProperty("--z",zoom); bk.classList.toggle("zoomed",zoom>1); $("#bkZ").textContent=Math.round(zoom*100)+"%"; }
+    $("#bkPrev").onclick=()=>go(p-1); $("#bkNext").onclick=()=>go(p+1);
+    $("#bkNum").onchange=e=>{ const n=parseInt(e.target.value,10); if(!isNaN(n)) go(n+1); };
+    $("#bkJump").onchange=e=>go(+e.target.value);
+    $("#bkIn").onclick=()=>setZoom(zoom+.25); $("#bkOut").onclick=()=>setZoom(zoom-.25); $("#bkFit").onclick=()=>setZoom(1);
+    $("#bkFs").onclick=()=>{
+      if(document.fullscreenElement){ document.exitFullscreen(); return; }
+      if(bk.requestFullscreen) bk.requestFullscreen().catch(()=>bk.classList.toggle("fs"));
+      else bk.classList.toggle("fs");
+    };
+    const onKey=e=>{ if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+      if(e.key==="ArrowLeft"){ go(p+1); e.preventDefault(); } else if(e.key==="ArrowRight"){ go(p-1); e.preventDefault(); }
+      else if(e.key==="+"||e.key==="="){ setZoom(zoom+.25); } else if(e.key==="-"){ setZoom(zoom-.25); } };
+    document.addEventListener("keydown", onKey);
+    let sx=null, sy=0;
+    view.addEventListener("pointerdown", e=>{ if(zoom>1) return; sx=e.clientX; sy=e.clientY; });
+    view.addEventListener("pointerup", e=>{ if(sx===null) return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
+      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.3) go(dx>0 ? p+1 : p-1); });
+    view.addEventListener("dblclick", ()=>setZoom(zoom>1?1:2));
+    onLeave(()=>{ document.removeEventListener("keydown", onKey); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
+    setZoom(1); show();
   }
 
   function route(){
-    hidePointer();
+    hidePointer(); runLeave();
+    if(window.SCISims && SCISims.stop) try{ SCISims.stop(); }catch(e){}
+    if(window.SCILabs && SCILabs.stop) try{ SCILabs.stop(); }catch(e){}
     const raw = (location.hash || "#home").replace(/^#/, "");
     const [head, ...rest] = raw.split("?");
     const parts = head.split("/");
     const page = parts[0] || "home";
     const id = parts[1];
+    document.body.dataset.route = page;
+    window.scrollTo(0,0);
     if(page==="home" || page===""){ renderHome(); return; }
     if(page==="lessons"){ renderLessons(id, rest[0]); return; }
     if(page==="sim"){ if(!id) renderCards("sim"); else if(window.SCISims) SCISims.mount(id); else renderCards("sim"); return; }
-    if(page==="lab"){ if(!id) renderCards("lab"); else if(window.SCISims) SCISims.mountLab(id, parts[2]); else renderCards("lab"); return; }
+    if(page==="lab"){ if(!id) renderCards("lab"); else if(window.SCILabs) SCILabs.mount(id); else renderCards("lab"); return; }
     if(page==="games"){ if(!id) renderCards("games"); else if(window.SCIGames) SCIGames.mount(id); else renderCards("games"); return; }
     if(page==="worksheets"){ renderWorksheets(id); return; }
     if(page==="maps"){ renderMaps(id); return; }
@@ -312,7 +338,7 @@
     renderHome();
   }
 
-  window.SCIApp = { renderNav, pointerSVG, showPointer, hidePointer, shuffle, unitKicker, $ };
+  window.SCIApp = { renderNav, pointerSVG, showPointer, hidePointer, shuffle, unitKicker, imgPath, onLeave, $ };
   window.addEventListener("hashchange", route);
   if(!location.hash) location.hash = "#home";
   else route();
